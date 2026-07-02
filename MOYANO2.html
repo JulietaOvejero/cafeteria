@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Inventario - Café de Especialidad</title>
+    <style>
+        :root {
+            --primary-color: #4a3728; /* Marrón café */
+            --accent-color: #d4a373; /* Tono tostado claro */
+            --bg-color: #fefae0; /* Fondo cálido */
+            --alert-color: #e63946; /* Rojo alerta */
+            --text-color: #2b2d42;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        /* Encabezado y Logo */
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .logo-container {
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 2.2rem;
+        }
+
+        header p {
+            color: #6c757d;
+            font-style: italic;
+            margin: 5px 0 0 0;
+        }
+
+        /* Banner de Alerta Global */
+        .alert-banner {
+            display: none;
+            background-color: var(--alert-color);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3);
+        }
+
+        /* Formulario de Registro */
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #35271c;
+        }
+
+        /* Tabla de Inventario */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #fffdf6;
+        }
+
+        /* Estilos de Stock */
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .badge.ok {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .badge.low {
+            background-color: #f8d7da;
+            color: #721c24;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .row-alert {
+            background-color: #fff5f5 !important;
+        }
+
+        .action-btn {
+            background-color: #6c757d;
+            padding: 5px 10px;
+            font-size: 0.85rem;
+        }
+        
+        .action-btn.add { background-color: #2a9d8f; }
+        .action-btn.rest { background-color: #e76f51; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo-container">☕</div>
+        <h1>CAFE MARTINEZ</h1>
+        <p>Panel de Control de Granos e Inventario de Bolsas</p>
+    </header>
+
+    <div class="alert-banner" id="global-alert">
+        ⚠️ ¡ATENCIÓN! Hay variedades de café con escasez crítica de bolsas. Es necesario reponer stock de inmediato.
+    </div>
+
+    <div class="form-section">
+        <h3>📥 Registrar o Actualizar Stock</h3>
+        <div class="form-group">
+            <div class="input-field">
+                <label for="coffee-name">Variedad / Origen del Grano</label>
+                <input type="text" id="coffee-name" placeholder="Ej: Etiopía Yirgacheffe" required>
+            </div>
+            <div class="input-field">
+                <label for="coffee-type">Tipo de Proceso</label>
+                <select id="coffee-type">
+                    <option value="Lavado">Lavado</option>
+                    <option value="Natural">Natural</option>
+                    <option value="Honey">Honey</option>
+                    <option value="Blend">Blend de la Casa</option>
+                </select>
+            </div>
+            <div class="input-field">
+                <label for="coffee-qty">Cantidad de Bolsas</label>
+                <input type="number" id="coffee-qty" min="0" placeholder="Ej: 10" required>
+            </div>
+            <button onclick="registerCoffee()">Registrar Bolsas</button>
+        </div>
+    </div>
+
+    <h2>📋 Estado de Variedades en Stock</h2>
+    <p style="font-size: 0.9rem; color: #555;">* El sistema alerta automáticamente cuando quedan menos de 5 bolsas de una variedad.</p>
+    
+    <table id="inventory-table">
+        <thead>
+            <tr>
+                <th>Variedad / Origen</th>
+                <th>Tipo de Proceso</th>
+                <th>Bolsas Disponibles</th>
+                <th>Estado</th>
+                <th>Acciones Rápidas</th>
+            </tr>
+        </thead>
+        <tbody id="inventory-body">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    // Inventario inicial simulado de la cafetería
+    let inventory = [
+        { id: 1, name: "Colombia Finca El Paraíso", type: "Honey", qty: 12 },
+        { id: 2, name: "Etiopía Guji", type: "Natural", qty: 3 }, // Este iniciará con escasez para probar el cartel
+        { id: 3, name: "Brasil Cerrado", type: "Lavado", qty: 8 }
+    ];
+
+    const MIN_STOCK = 5; // Límite para disparar la alerta de escasez
+
+    // Renderizar la tabla al cargar la página
+    updateTable();
+
+    function updateTable() {
+        const tbody = document.getElementById('inventory-body');
+        const alertBanner = document.getElementById('global-alert');
+        tbody.innerHTML = '';
+        
+        let hasShortage = false;
+
+        inventory.forEach(item => {
+            const tr = document.createElement('tr');
+            const isLow = item.qty < MIN_STOCK;
+
+            if (isLow) {
+                hasShortage = true;
+                tr.className = 'row-alert';
+            }
+
+            tr.innerHTML = `
+                <td><strong>${item.name}</strong></td>
+                <td>${item.type}</td>
+                <td><strong>${item.qty} bolsas</strong></td>
+                <td>
+                    <span class="badge ${isLow ? 'low' : 'ok'}">
+                        ${isLow ? '⚠️ Escasez / Reponer' : '✓ Estable'}
+                    </span>
+                </td>
+                <td>
+                    <button class="action-btn add" onclick="adjustQty(${item.id}, 1)">+1</button>
+                    <button class="action-btn rest" onclick="adjustQty(${item.id}, -1)">-1</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // Mostrar u ocultar el cartel de alerta superior de manera dinámica
+        if (hasShortage) {
+            alertBanner.style.display = 'block';
+        } else {
+            alertBanner.style.display = 'none';
+        }
+    }
+
+    function registerCoffee() {
+        const nameInput = document.getElementById('coffee-name');
+        const typeInput = document.getElementById('coffee-type');
+        const qtyInput = document.getElementById('coffee-qty');
+
+        const name = nameInput.value.trim();
+        const type = typeInput.value;
+        const qty = parseInt(qtyInput.value);
+
+        if (!name || isNaN(qty) || qty < 0) {
+            alert("Por favor, introduce un nombre válido y una cantidad de bolsas correcta.");
+            return;
+        }
+
+        // Buscar si el grano ya existe para sumar stock, si no, crear uno nuevo
+        const existingItem = inventory.find(item => item.name.toLowerCase() === name.toLowerCase());
+
+        if (existingItem) {
+            existingItem.qty += qty;
+        } else {
+            inventory.push({
+                id: Date.now(),
+                name: name,
+                type: type,
+                qty: qty
+            });
+        }
+
+        // Limpiar inputs
+        nameInput.value = '';
+        qtyInput.value = '';
+
+        // Actualizar interfaz
+        updateTable();
+    }
+
+    // Función para los botones rápidos de simulación (+1 / -1 bolsas)
+    function adjustQty(id, amount) {
+        const item = inventory.find(item => item.id === id);
+        if (item) {
+            item.qty += amount;
+            if (item.qty < 0) item.qty = 0; // Evitar stock negativo
+            updateTable();
+        }
+    }
+</script>
+
+</body>
+</html>
